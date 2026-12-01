@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Exactly what M9 can actually do, and nothing declared ahead of code that uses it: read
          the message store, resolve an address to a contact name, receive SMS and MMS while it
@@ -30,6 +31,13 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
 
+    <!-- nine-core's :update module still merges in what its deprecated per-app updater needed.
+         M9 doesn't update itself (the phone's Settings does), so none of it belongs here — and
+         without INTERNET the promise above stays true. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" tools:node="remove" />
+
     <!-- required="false", the same call P9's manifest makes and for the same reason: M9 still
          installs (if uselessly) on a telephony-less device rather than being filtered out of the
          store entirely. Reading an existing message store is in fact the one thing that still
@@ -43,6 +51,13 @@
         android:roundIcon="@mipmap/ic_launcher"
         android:theme="@style/Theme.Nine"
         android:allowBackup="true">
+
+        <!-- Updates come through the phone's Settings -> Updates, from this repository's releases. -->
+        <meta-data android:name="nine.update.repo" android:value="NineTailsFlip/m9" />
+
+        <activity
+            android:name="io.github.ninetailsflip.update.UpdateActivity"
+            tools:node="remove" />
 
         <!-- M9's only launcher entry (single-surface, like P9 — see M9Application.kt/
              P9Application.kt, the template this follows). -->
